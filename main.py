@@ -125,6 +125,13 @@ def generate_content(client, messages, system_prompt, verbose):
             if part.function_call:
                 function_call_part = part.function_call
                 function_call_result = call_function(function_call_part, verbose)
+
+                messages.append(
+                    types.Content(role="user", parts=function_call_result.parts)
+                )
+
+                messages.append(function_call_result)
+
                 if (
                     not function_call_result.parts
                     or not function_call_result.parts[0].function_response
@@ -138,6 +145,9 @@ def generate_content(client, messages, system_prompt, verbose):
             else:
                 print("Response:")
                 print(response.text)
+
+    for candidate in response.candidates:
+        messages.append(candidate.content)
 
 
 if __name__ == "__main__":
